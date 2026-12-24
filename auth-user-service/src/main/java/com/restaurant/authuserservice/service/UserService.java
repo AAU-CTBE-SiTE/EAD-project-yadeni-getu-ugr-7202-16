@@ -1,5 +1,7 @@
 package com.restaurant.authuserservice.service;
-
+import com.restaurant.authuserservice.dto.LoginRequest;
+import com.restaurant.authuserservice.dto.LoginResponse;
+import com.restaurant.authuserservice.exception.InvalidCredentialsException;
 import com.restaurant.authuserservice.dto.RegisterRequest;
 import com.restaurant.authuserservice.dto.UserResponse;
 import com.restaurant.authuserservice.model.Role;
@@ -19,7 +21,20 @@ public class UserService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
+    public LoginResponse login(LoginRequest request, JwtService jwtService) {
+        User user = userRepository.findByEmail(request.email())
+                .filter(User::isActive)
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
+                .orElseThrow(InvalidCredentialsException::new);
+        UserResponse response = new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+        return new LoginResponse(jwtService.generateToken(user), "Bearer", jwtService.getExpirationSeconds(), response);
+    }
 
+    public UserResponse getByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(InvalidCredentialsException::new);
+        return new UserResponse(user.getId(), user.getFullName(), user.getEmail(), user.getRole());
+    }
     @Transactional
     public UserResponse registerCustomer(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
