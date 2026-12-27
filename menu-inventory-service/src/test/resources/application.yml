@@ -1,0 +1,28 @@
+# Used only by the tests: no Config Server, no Eureka, in-memory database.
+spring:
+  application:
+    name: menu-inventory-service
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:menudb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+app:
+  jwt:
+    secret: test-secret-for-unit-tests-only-0123456789
