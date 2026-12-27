@@ -1,0 +1,14 @@
+
+spring:
+  cloud:
+    config:
+      enabled: false
+
+  ai:
+    ollama:
+      chat:
+        model: llama3.2
+
+app:
+  jwt:
+    secret: "test-only-secret-key-for-ai-service-12345678901234567890"
