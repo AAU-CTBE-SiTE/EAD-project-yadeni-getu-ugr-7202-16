@@ -1,3 +1,4 @@
+
 server:
   port: 8888
 
@@ -11,8 +12,6 @@ spring:
         git:
           uri: https://github.com/AAU-CTBE-SiTE/EAD-project-yadeni-getu-ugr-7202-16-config.git
           default-label: main
-          username: ${GIT_USERNAME}
-          password: ${GIT_TOKEN}
           clone-on-start: true
 
 management:
