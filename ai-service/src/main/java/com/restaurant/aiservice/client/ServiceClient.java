@@ -1,5 +1,6 @@
 package com.restaurant.aiservice.client;
 
+import org.springframework.boot.restclient.autoconfigure.RestClientBuilderConfigurer;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.http.HttpHeaders;
@@ -22,7 +23,7 @@ public class ServiceClient {
     private final DiscoveryClient discoveryClient;
     private final RestClient restClient;
 
-    public ServiceClient(DiscoveryClient discoveryClient) {
+    public ServiceClient(DiscoveryClient discoveryClient, RestClientBuilderConfigurer configurer) {
         this.discoveryClient = discoveryClient;
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
@@ -30,7 +31,10 @@ public class ServiceClient {
                 .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(Duration.ofSeconds(5));
-        this.restClient = RestClient.builder().requestFactory(factory).build();
+        // Built from Spring Boot's configurer so the trace id is propagated to the called service.
+        RestClient.Builder builder = configurer.configure(RestClient.builder());
+        builder.requestFactory(factory);
+        this.restClient = builder.build();
     }
 
     public String get(String serviceId, String path, Map<String, Object> query, String token) {
