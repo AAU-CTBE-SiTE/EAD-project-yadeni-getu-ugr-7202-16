@@ -31,6 +31,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+      start_period: 180s
+
 
   mysql-order:
     image: mysql:8.4
