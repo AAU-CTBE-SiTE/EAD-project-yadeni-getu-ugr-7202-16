@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { PageResponse } from "../api/client";
 import type { Food, Order, TableInfo } from "../api/types";
@@ -8,6 +8,8 @@ import { useAuth } from "../auth/auth-context";
 export default function NewOrderPage() {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const foodIdFromUrl = Number(searchParams.get("foodId"));
     const isStaff = user?.role === "ADMIN" || user?.role === "WAITER";
 
     const [foods, setFoods] = useState<Food[] | null>(null);
@@ -19,14 +21,28 @@ export default function NewOrderPage() {
 
     useEffect(() => {
         api<PageResponse<Food>>("/api/foods?available=true&size=100")
-            .then((result) => setFoods(result.content))
+            .then((result) => {
+                setFoods(result.content);
+
+                const selectedFood = result.content.find(
+                    (food) => food.id === foodIdFromUrl
+                );
+
+                if (selectedFood) {
+                    setQuantities((previous) => ({
+                        ...previous,
+                        [selectedFood.id]: 1,
+                    }));
+                }
+            })
             .catch((err: Error) => setError(err.message));
+
         if (isStaff) {
             api<TableInfo[]>("/api/tables")
                 .then(setTables)
                 .catch((err: Error) => setError(err.message));
         }
-    }, [isStaff]);
+    }, [isStaff, foodIdFromUrl]);
 
     const selected = (foods ?? []).filter((f) => (quantities[f.id] ?? 0) > 0);
     const previewTotal = selected.reduce((sum, f) => sum + f.price * quantities[f.id], 0);
