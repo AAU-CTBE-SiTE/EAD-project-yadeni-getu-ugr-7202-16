@@ -22,7 +22,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
       MYSQL_DATABASE: menu_db
-      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_USER: restaurant
       MYSQL_PASSWORD: ${DB_PASSWORD}
     volumes:
       - mysql-menu-data:/var/lib/mysql
